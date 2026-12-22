@@ -4,6 +4,7 @@ body { background: #f5f7fa; line-height: 1.5; }
 nav { background: #fff; box-shadow: none; padding-inline: max(24px, calc((100vw - 1280px) / 2)); }
 main { max-width: 1280px; padding: 36px 24px 56px; }
 .card, .form-card, .table-card { box-shadow: 0 3px 12px rgba(23, 42, 58, .025); border-color: #e3e9ef; }
+.form-card { width: 100%; margin-inline: auto; }
 .section-title { font-size: 1.8rem; font-weight: 700; }
 .section-subtitle { line-height: 1.6; }
 .eyebrow { color: #66778a; text-transform: uppercase; letter-spacing: .12em; font-size: .69rem; font-weight: 700; margin-bottom: 6px; }
