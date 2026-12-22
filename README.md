@@ -223,6 +223,13 @@ the demo login and records therefore are not guaranteed to be available
 consistently on Vercel. Use persistent database storage for reliable production
 records.
 
+### Continuous integration
+
+GitHub Actions runs Django system checks, migration checks, and tests for pull
+requests targeting `main` and pushes to `main`. Vercel's Git integration handles
+preview and production deployments separately. CI does not seed demo data or
+write to production storage.
+
 For more details, see the [local setup guide](docs/project-setup/LOCAL_SETUP.md).
 
 ## First-use workflow
