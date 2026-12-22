@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -83,12 +84,54 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'hospital_project.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+def _postgres_database_config(database_url):
+    try:
+        parsed_url = urlsplit(database_url)
+        if (
+            parsed_url.scheme not in {'postgres', 'postgresql'}
+            or not parsed_url.hostname
+            or not parsed_url.path.strip('/')
+        ):
+            raise ValueError
+
+        query = parse_qs(parsed_url.query)
+        options = {}
+        if 'sslmode' in query:
+            options['sslmode'] = query['sslmode'][-1]
+        elif os.environ.get('VERCEL'):
+            options['sslmode'] = 'require'
+
+        return {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': unquote(parsed_url.path.lstrip('/')),
+            'USER': unquote(parsed_url.username or ''),
+            'PASSWORD': unquote(parsed_url.password or ''),
+            'HOST': parsed_url.hostname,
+            'PORT': parsed_url.port or '',
+            'OPTIONS': options,
+            'CONN_MAX_AGE': 0,
+            'DISABLE_SERVER_SIDE_CURSORS': True,
+        }
+    except ValueError as error:
+        raise ImproperlyConfigured(
+            'DATABASE_URL must be a valid PostgreSQL connection URL.'
+        ) from error
+
+
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+if DATABASE_URL:
+    DATABASES = {'default': _postgres_database_config(DATABASE_URL)}
+elif os.environ.get('VERCEL'):
+    raise ImproperlyConfigured(
+        'Set DATABASE_URL to a persistent PostgreSQL database on Vercel.'
+    )
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

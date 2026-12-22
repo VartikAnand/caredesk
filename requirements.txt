@@ -12,6 +12,7 @@ comm==0.2.3
 debugpy==1.8.20
 decorator==5.2.1
 Django==4.2
+psycopg[binary]==3.2.9
 django-cors-headers==4.9.0
 djangorestframework==3.16.1
 executing==2.2.1
