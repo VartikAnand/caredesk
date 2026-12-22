@@ -91,8 +91,8 @@ If you already have the files, open a terminal in the directory containing
 `manage.py`. Otherwise, clone the repository after the source has been pushed:
 
 ```bash
-git clone https://github.com/VartikAnand/hms.git
-cd hms
+git clone https://github.com/VartikAnand/caredesk.git
+cd caredesk
 ```
 
 ### 3. Run the commands for your system
