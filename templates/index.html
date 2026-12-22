@@ -151,5 +151,108 @@
             <span class="module-arrow">›</span>
         </a>
     </div>
+
+    {% if is_superuser %}
+    <div class="workspace-heading">
+        <div>
+            <h2>Super-admin records</h2>
+            <p>Full patient, clinical, admission, and billing records. Visible only to superusers.</p>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Patient</th><th>Date of birth</th><th>Age</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for patient in all_patients %}
+                    <tr><td>{{ patient.patient_name }}</td><td>{{ patient.dateofbirth }}</td><td>{{ patient.age }}</td><td>{{ patient.status }}</td></tr>
+                    {% empty %}<tr><td colspan="4">No patient records.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Doctor</th><th>Department</th><th>Specialization</th><th>License</th><th>Contact</th><th>Daily rate</th></tr></thead>
+                <tbody>
+                    {% for doctor in all_doctors %}
+                    <tr><td>{{ doctor.user.get_full_name|default:doctor.user.username }}</td><td>{{ doctor.department.department_name }}</td><td>{{ doctor.specialization }}</td><td>{{ doctor.license_number }}</td><td>{{ doctor.contact_number }}</td><td>₱{{ doctor.daily_rate }}</td></tr>
+                    {% empty %}<tr><td colspan="6">No doctor records.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Consultation</th><th>Patient</th><th>Doctor</th><th>Date / time</th><th>Status</th><th>Remarks</th><th>Prescription</th></tr></thead>
+                <tbody>
+                    {% for consultation in all_consultations %}
+                    <tr><td>#{{ consultation.consultation_id }}</td><td>{{ consultation.patient.patient_name }}</td><td>{{ consultation.doctor }}</td><td>{{ consultation.consultation_date }} {{ consultation.consultation_time }}</td><td>{{ consultation.status }}</td><td>{{ consultation.remarks|default:"-" }}</td><td>{{ consultation.prescription|default:"-" }}</td></tr>
+                    {% empty %}<tr><td colspan="7">No consultation records.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Medical record</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Diagnosis</th><th>Notes</th></tr></thead>
+                <tbody>
+                    {% for record in all_medical_records %}
+                    <tr><td>#{{ record.record_id }}</td><td>{{ record.patient.patient_name }}</td><td>{{ record.doctor }}</td><td>{{ record.record_date }}</td><td>{{ record.diagnosis }}</td><td>{{ record.notes|default:"-" }}</td></tr>
+                    {% empty %}<tr><td colspan="6">No medical records.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Prescription</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Remarks</th><th>Items</th></tr></thead>
+                <tbody>
+                    {% for prescription in all_prescriptions %}
+                    <tr>
+                        <td>#{{ prescription.prescription_id }}</td><td>{{ prescription.patient.patient_name }}</td><td>{{ prescription.doctor }}</td><td>{{ prescription.prescription_date }}</td><td>{{ prescription.remarks|default:"-" }}</td>
+                        <td>{% for item in prescription.prescriptionitem_set.all %}{{ item.medicine.medicine_name }} ({{ item.quantity }} × ₱{{ item.unit_price }}){% if not forloop.last %}; {% endif %}{% empty %}-{% endfor %}</td>
+                    </tr>
+                    {% empty %}<tr><td colspan="6">No prescription records.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Admission</th><th>Patient</th><th>Room</th><th>Attending doctor</th><th>Admitted</th><th>Discharged</th><th>Status</th><th>Remarks</th></tr></thead>
+                <tbody>
+                    {% for admission in all_admissions %}
+                    <tr><td>#{{ admission.admission_id }}</td><td>{{ admission.patient.patient_name }}</td><td>{{ admission.room|default:"-" }}</td><td>{{ admission.attending_doctor|default:"-" }}</td><td>{{ admission.admitted_in }}</td><td>{{ admission.admitted_out|default:"-" }}</td><td>{{ admission.status }}</td><td>{{ admission.remarks|default:"-" }}</td></tr>
+                    {% empty %}<tr><td colspan="8">No admission records.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Bill</th><th>Patient</th><th>Admission</th><th>Consultation</th><th>Prescription</th><th>Subtotal</th><th>Discount</th><th>Total</th><th>Payment</th><th>Date</th></tr></thead>
+                <tbody>
+                    {% for bill in all_bills %}
+                    <tr><td>#{{ bill.bill_id }}</td><td>{{ bill.patient.patient_name }}</td><td>{{ bill.admission|default:"-" }}</td><td>{{ bill.consultation|default:"-" }}</td><td>{{ bill.prescription|default:"-" }}</td><td>₱{{ bill.subtotal }}</td><td>{{ bill.discount }}%</td><td>₱{{ bill.total_amount }}</td><td>{{ bill.payment_status }}</td><td>{{ bill.bill_date }}</td></tr>
+                    {% empty %}<tr><td colspan="10">No billing records.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

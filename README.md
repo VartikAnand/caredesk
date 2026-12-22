@@ -201,6 +201,36 @@ The Windows setup was locally verified. macOS and Linux commands use the same
 Django workflow with their platform's environment path; they have not been run
 on those operating systems in this workspace.
 
+### Vercel deployment
+
+The Django settings automatically allow the deployment and production domains
+provided by Vercel through `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL`.
+For a custom domain or another host, set `ALLOWED_HOSTS` to a comma-separated
+list of hostnames (without schemes or paths). Vercel defaults to `DEBUG=False`;
+set `DJANGO_SECRET_KEY` to a private, generated key in the Vercel environment.
+Local development keeps `DEBUG=True` unless overridden.
+The production hostname `caredesk-hms.vercel.app` is allowed by default.
+
+To create a demo superuser and clearly labeled synthetic patient, doctor,
+clinical, admission, and billing records, configure `DEMO_SUPERUSER_USERNAME`
+and `DEMO_SUPERUSER_PASSWORD` as environment secrets, then run
+`python manage.py seed_demo_data` after applying migrations. The command is
+idempotent and never uses a hard-coded password. Super-admin dashboard records
+are not shown to other signed-in users and are sent with no-cache headers.
+
+Vercel's local SQLite database is not persistent across serverless instances or
+deployments. The demo command is opt-in and does not run during web requests;
+the demo login and records therefore are not guaranteed to be available
+consistently on Vercel. Use persistent database storage for reliable production
+records.
+
+### Continuous integration
+
+GitHub Actions runs Django system checks, migration checks, and tests for pull
+requests targeting `main` and pushes to `main`. Vercel's Git integration handles
+preview and production deployments separately. CI does not seed demo data or
+write to production storage.
+
 For more details, see the [local setup guide](docs/project-setup/LOCAL_SETUP.md).
 
 ## First-use workflow
