@@ -24,6 +24,22 @@ main { max-width: 1280px; padding: 36px 24px 56px; }
 .workspace-heading { margin-bottom: 18px; }
 .workspace-heading h2 { font-size: 1.1rem; font-weight: 700; letter-spacing: -.02em; }
 .workspace-heading p { font-size: .84rem; color: var(--muted); margin-top: 3px; }
+.super-admin-records { display: grid; gap: 14px; }
+.admin-record-card { min-width: 0; }
+.admin-record-card__title { padding: 16px 18px 12px; color: #314554; font-size: .92rem; font-weight: 700; }
+.admin-record-table-wrap { max-width: 100%; overscroll-behavior-x: contain; scrollbar-color: #b7c8d1 #f2f6f8; scrollbar-width: thin; }
+.admin-record-table-wrap:focus-visible { outline: 3px solid #087e80; outline-offset: -3px; }
+.admin-record-table { table-layout: auto; }
+.admin-record-table--patients { min-width: 650px; }
+.admin-record-table--doctors { min-width: 900px; }
+.admin-record-table--consultations { min-width: 1120px; }
+.admin-record-table--medical { min-width: 1000px; }
+.admin-record-table--prescriptions { min-width: 1000px; }
+.admin-record-table--admissions { min-width: 1180px; }
+.admin-record-table--billing { min-width: 1240px; }
+.admin-record-table th, .admin-record-table td { overflow-wrap: anywhere; }
+.admin-record-table th { white-space: nowrap; }
+.admin-record-nowrap { white-space: nowrap; }
 .modules-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .module-card { padding: 24px; display: flex; align-items: flex-start; gap: 16px; transition: border-color .2s, box-shadow .2s; }
 .module-card:hover, .stat-card:hover { border-color: #83bcb4; box-shadow: 0 4px 16px rgba(18, 69, 61, .06); }
@@ -63,6 +79,8 @@ footer { background: transparent; font-size: .73rem; }
     .stat-card { padding: 16px; }
     .stat-note { font-size: .66rem; }
     .modules-grid, .staff-fields { grid-template-columns: minmax(0, 1fr); }
+    .admin-record-card__title { padding: 14px 14px 10px; }
+    .admin-record-table th, .admin-record-table td { padding: .8rem .75rem; }
     .nav-brand { font-size: 1.15rem; }
     .nav-brand .brand-wordmark { width: 124px; }
     .nav-links .nav-btn { font-size: .74rem; padding: .5rem .65rem; }

@@ -160,9 +160,11 @@
         </div>
     </div>
 
-    <div class="table-card">
-        <div class="table-wrap">
-            <table>
+    <div class="super-admin-records" role="region" aria-label="Super-admin data tables">
+    <div class="table-card admin-record-card">
+        <h3 class="admin-record-card__title">Patients</h3>
+        <div class="table-wrap admin-record-table-wrap" tabindex="0" aria-label="Patient records; scroll horizontally to view all columns">
+            <table class="admin-record-table admin-record-table--patients">
                 <thead><tr><th>Patient</th><th>Date of birth</th><th>Age</th><th>Status</th></tr></thead>
                 <tbody>
                     {% for patient in all_patients %}
@@ -173,9 +175,10 @@
         </div>
     </div>
 
-    <div class="table-card">
-        <div class="table-wrap">
-            <table>
+    <div class="table-card admin-record-card">
+        <h3 class="admin-record-card__title">Doctors</h3>
+        <div class="table-wrap admin-record-table-wrap" tabindex="0" aria-label="Doctor records; scroll horizontally to view all columns">
+            <table class="admin-record-table admin-record-table--doctors">
                 <thead><tr><th>Doctor</th><th>Department</th><th>Specialization</th><th>License</th><th>Contact</th><th>Daily rate</th></tr></thead>
                 <tbody>
                     {% for doctor in all_doctors %}
@@ -186,22 +189,24 @@
         </div>
     </div>
 
-    <div class="table-card">
-        <div class="table-wrap">
-            <table>
+    <div class="table-card admin-record-card">
+        <h3 class="admin-record-card__title">Consultations</h3>
+        <div class="table-wrap admin-record-table-wrap" tabindex="0" aria-label="Consultation records; scroll horizontally to view all columns">
+            <table class="admin-record-table admin-record-table--consultations">
                 <thead><tr><th>Consultation</th><th>Patient</th><th>Doctor</th><th>Date / time</th><th>Status</th><th>Remarks</th><th>Prescription</th></tr></thead>
                 <tbody>
                     {% for consultation in all_consultations %}
-                    <tr><td>#{{ consultation.consultation_id }}</td><td>{{ consultation.patient.patient_name }}</td><td>{{ consultation.doctor }}</td><td>{{ consultation.consultation_date }} {{ consultation.consultation_time }}</td><td>{{ consultation.status }}</td><td>{{ consultation.remarks|default:"-" }}</td><td>{{ consultation.prescription|default:"-" }}</td></tr>
+                    <tr><td>#{{ consultation.consultation_id }}</td><td>{{ consultation.patient.patient_name }}</td><td>{{ consultation.doctor }}</td><td class="admin-record-nowrap">{{ consultation.consultation_date|date:"M j, Y" }}<br>{{ consultation.consultation_time|time:"g:i A" }}</td><td>{{ consultation.status }}</td><td>{{ consultation.remarks|default:"-" }}</td><td>{{ consultation.prescription|default:"-" }}</td></tr>
                     {% empty %}<tr><td colspan="7">No consultation records.</td></tr>{% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
 
-    <div class="table-card">
-        <div class="table-wrap">
-            <table>
+    <div class="table-card admin-record-card">
+        <h3 class="admin-record-card__title">Medical records</h3>
+        <div class="table-wrap admin-record-table-wrap" tabindex="0" aria-label="Medical records; scroll horizontally to view all columns">
+            <table class="admin-record-table admin-record-table--medical">
                 <thead><tr><th>Medical record</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Diagnosis</th><th>Notes</th></tr></thead>
                 <tbody>
                     {% for record in all_medical_records %}
@@ -212,9 +217,10 @@
         </div>
     </div>
 
-    <div class="table-card">
-        <div class="table-wrap">
-            <table>
+    <div class="table-card admin-record-card">
+        <h3 class="admin-record-card__title">Prescriptions</h3>
+        <div class="table-wrap admin-record-table-wrap" tabindex="0" aria-label="Prescription records; scroll horizontally to view all columns">
+            <table class="admin-record-table admin-record-table--prescriptions">
                 <thead><tr><th>Prescription</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Remarks</th><th>Items</th></tr></thead>
                 <tbody>
                     {% for prescription in all_prescriptions %}
@@ -228,9 +234,10 @@
         </div>
     </div>
 
-    <div class="table-card">
-        <div class="table-wrap">
-            <table>
+    <div class="table-card admin-record-card">
+        <h3 class="admin-record-card__title">Admissions</h3>
+        <div class="table-wrap admin-record-table-wrap" tabindex="0" aria-label="Admission records; scroll horizontally to view all columns">
+            <table class="admin-record-table admin-record-table--admissions">
                 <thead><tr><th>Admission</th><th>Patient</th><th>Room</th><th>Attending doctor</th><th>Admitted</th><th>Discharged</th><th>Status</th><th>Remarks</th></tr></thead>
                 <tbody>
                     {% for admission in all_admissions %}
@@ -241,9 +248,10 @@
         </div>
     </div>
 
-    <div class="table-card">
-        <div class="table-wrap">
-            <table>
+    <div class="table-card admin-record-card">
+        <h3 class="admin-record-card__title">Billing</h3>
+        <div class="table-wrap admin-record-table-wrap" tabindex="0" aria-label="Billing records; scroll horizontally to view all columns">
+            <table class="admin-record-table admin-record-table--billing">
                 <thead><tr><th>Bill</th><th>Patient</th><th>Admission</th><th>Consultation</th><th>Prescription</th><th>Subtotal</th><th>Discount</th><th>Total</th><th>Payment</th><th>Date</th></tr></thead>
                 <tbody>
                     {% for bill in all_bills %}
@@ -252,6 +260,7 @@
                 </tbody>
             </table>
         </div>
+    </div>
     </div>
     {% endif %}
 </div>

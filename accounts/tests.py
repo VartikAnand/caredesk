@@ -54,6 +54,24 @@ class WorkspaceTests(TestCase):
         self.assertEqual(response.context['active_admission_count'], 0)
         self.assertContains(response, 'Outstanding bills')
 
+    def test_super_admin_tables_have_clear_titles_and_scroll_regions(self):
+        response = self.client.get(reverse('index'))
+
+        for title in (
+            'Patients',
+            'Doctors',
+            'Consultations',
+            'Medical records',
+            'Prescriptions',
+            'Admissions',
+            'Billing',
+        ):
+            with self.subTest(title=title):
+                self.assertContains(response, f'<h3 class="admin-record-card__title">{title}</h3>')
+
+        self.assertContains(response, 'aria-label="Super-admin data tables"')
+        self.assertContains(response, 'aria-label="Consultation records; scroll horizontally to view all columns"')
+
     def test_seed_command_requires_explicit_demo_credentials(self):
         with patch.dict('os.environ', {}, clear=True):
             with self.assertRaises(CommandError):
