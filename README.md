@@ -1,278 +1,216 @@
-# CareDesk — Hospital Management System
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="static/images/caredesk-v2-lockup-for-dark-bg.svg">
+    <img src="static/images/caredesk-v2-lockup-for-light-bg.svg" alt="CareDesk" width="320">
+  </picture>
+</p>
 
-A web-based Hospital Management System built with **Django 4.2** and **SQLite**, developed as a group project. The system is organized into separate Django apps, with each app representing a major hospital workflow such as accounts, admissions, billing, consultations, departments, inventory, and patients.
+<p align="center"><strong>A connected workspace for hospital operations.</strong></p>
+<p align="center">Patients, people, consultations, inventory, and billing in one application.</p>
+
+<p align="center">
+  <a href="#getting-started">Getting started</a> &middot;
+  <a href="#screenshots">Screenshots</a> &middot;
+  <a href="docs/project-setup/LOCAL_SETUP.md">Setup guide</a> &middot;
+  <a href="docs/project-report/CAREDESK_PROJECT_REPORT.md">Project report</a>
+</p>
 
 ---
-
-## Local setup guide
-
-Read the [full CareDesk project report](docs/project-report/CAREDESK_PROJECT_REPORT.md)
-for architecture, frontend, backend, database design, workflows, and evaluation.
-
-See [the step-by-step local setup guide](docs/project-setup/LOCAL_SETUP.md) for
-Windows commands, SQLite setup, administrator creation, startup, and troubleshooting.
 
 ## Overview
 
-CareDesk is designed to help manage day-to-day hospital operations in one integrated platform. It includes modules for staff management, patient records, consultations, prescriptions, admissions, room handling, billing, and inventory tracking.
+CareDesk is a hospital management application built with Django and SQLite.
+It connects patient registration, staff records, clinical consultations,
+prescriptions, room allocation, billing, and inventory through a shared
+server-rendered interface.
 
-The project follows a modular Django structure, making each feature easier to develop and maintain as an independent app. It uses Django templates for the frontend and SQLite as the database backend.
+The project runs locally without a separate database server. It is a development
+prototype with working modules; remaining workflow and permission gaps are
+listed in the [project report](docs/project-report/CAREDESK_PROJECT_REPORT.md#16-current-limitations).
 
----
+## Screenshots
+
+### Dashboard overview
+
+Patient totals, active admissions, pending consultations, and outstanding bills
+are calculated from database records when the dashboard loads.
+
+![CareDesk dashboard showing patient registration shortcuts and hospital activity counts](static/images/screenshots/dashboard-overview.png)
+
+### Hospital workspace
+
+Module cards provide access to staff, admissions, billing, consultations,
+departments, inventory, and patient records. Administrator-only cards are hidden
+from ordinary users.
+
+![CareDesk workspace with navigation cards for hospital management modules](static/images/screenshots/dashboard-modules.png)
 
 ## Features
 
-- User authentication and role-based access for admin, doctor, and nurse workflows.
-- Department and room management with room status and daily rate tracking.
-- Patient information management and record handling.
-- Consultation, prescription, and medical record management.
-- Admission management with room assignment and discharge handling.
-- Billing module with subtotal, discount, total amount, and payment status support.
-- Inventory tracking for medicines and supplies.
+| Area | What you can do |
+| --- | --- |
+| Dashboard | Review live record counts and open common workflows. |
+| Staff | Create and manage doctor and nurse accounts, departments, specialties, and shifts. |
+| Patients | Register patients and maintain names, birth dates, and status. |
+| Consultations | Record consultations, diagnoses, prescriptions, and medicine items. |
+| Admissions | Assign rooms and doctors, track stays, and record discharge information. |
+| Billing | Calculate supported room, doctor, and prescription charges; apply percentage discounts and track payment status. |
+| Inventory | Maintain medicines and supplies, filter stock, and review low-stock and expiry indicators. |
+| Administration | Use Django admin alongside application screens for record management. |
 
----
+Staff management and inventory use administrator checks. Other modules currently
+have broader authenticated access; detailed authorization is still being developed.
 
-## Project Structure
+## Technology
 
-```text
-HospitalManagement/
-├── accounts/
-│   ├── migrations/
-│   ├── templates/accounts/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── admissions/
-│   ├── migrations/
-│   ├── templates/admissions/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── billing/
-│   ├── migrations/
-│   ├── templates/billing/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── consultations/
-│   ├── migrations/
-│   ├── templates/consultations/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── departments/
-│   ├── migrations/
-│   ├── templates/departments/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── inventory/
-│   ├── migrations/
-│   ├── templates/inventory/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── patients/
-│   ├── migrations/
-│   ├── templates/patients/
-│   ├── admin.py
-│   ├── apps.py
-│   ├── forms.py
-│   ├── models.py
-│   ├── urls.py
-│   └── views.py
-├── hospital_project/
-│   ├── settings.py
-│   ├── urls.py
-│   └── wsgi.py
-├── templates/
-│   ├── base.html
-│   ├── index.html
-│   └── login.html
-├── static/
-├── manage.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
+| Component | Technology |
+| --- | --- |
+| Backend | Python, Django 4.2 |
+| Frontend | Django templates, HTML, CSS, vanilla JavaScript |
+| Database | SQLite |
+| Authentication | Django users and sessions |
+| Branding | Shared Python configuration and SVG assets |
 
-This structure reflects the app-based architecture used throughout the project and matches the module separation shown in the current codebase.
+Python 3.12 is the version used for local verification. No frontend build step,
+Node.js installation, or MySQL service is needed for the current application.
 
----
+## Getting started
 
-## Requirements
+### 1. Open the project
 
-- Python 3.12 (recommended for the pinned Django version)
-- Django 4.2
-- SQLite (included with Python)
-
-The project settings currently target Django with a SQLite backend and include static file support through Django’s built-in `staticfiles` app.
-
----
-
-## Setup and Installation
-
-### 1. Clone the repository
+If you already have the files, open a terminal in the directory containing
+`manage.py`. Otherwise, clone the repository after the source has been pushed:
 
 ```bash
 git clone https://github.com/VartikAnand/hms.git
 cd hms
 ```
 
-### 2. Install dependencies
+### 2. Create a Python environment
+
+On Windows, use Python 3.12:
 
 ```bash
-pip install -r requirements.txt
+py -3.12 -m venv .venv
 ```
 
-If `requirements.txt` is unavailable or incomplete, install the main dependencies manually:
+The commands below use **Git Bash on Windows**, with forward slashes. Activation
+is optional because each command selects the environment's Python directly.
+
+### 3. Install the runtime
+
+The current application directly requires Django and Python's standard library:
 
 ```bash
-pip install Django==4.2
+./.venv/Scripts/python.exe -m pip install Django==4.2
 ```
 
-### 3. Configure the database
+`requirements.txt` contains a broader recorded environment, including notebook
+and data tooling. If you need those additional packages, install it with
+`./.venv/Scripts/python.exe -m pip install -r requirements.txt`. The minimal
+runtime above is the setup used for the local application checks.
 
-SQLite is configured by default in `hospital_project/settings.py`:
-
-```python
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
-```
-
-No separate database server is required. Running migrations creates `db.sqlite3`
-in the project root. This file is excluded from Git. Existing MySQL data is not
-copied automatically; this setup creates a fresh database.
-
-### 4. Apply migrations
+### 4. Prepare the database and administrator
 
 ```bash
-python manage.py makemigrations departments
-python manage.py makemigrations accounts
-python manage.py makemigrations patients
-python manage.py makemigrations inventory
-python manage.py makemigrations consultations
-python manage.py makemigrations admissions
-python manage.py makemigrations billing
-python manage.py migrate
+./.venv/Scripts/python.exe manage.py check
+./.venv/Scripts/python.exe manage.py migrate
+./.venv/Scripts/python.exe manage.py createsuperuser
 ```
 
-### 5. Create a superuser
+Migrations create `db.sqlite3` automatically. Choose your own administrator
+username and password; there are no default credentials or bundled patient records.
+Keep the existing migrations when setting up the application.
+
+### 5. Start the application
 
 ```bash
-python manage.py createsuperuser
+./.venv/Scripts/python.exe manage.py runserver 8080
 ```
 
-### 6. Run the development server
+Open [CareDesk](http://127.0.0.1:8080/) and sign in with your administrator account.
+[Django admin](http://127.0.0.1:8080/admin/) is available with the same superuser
+credentials. Keep the terminal open and press `Ctrl+C` to stop the server.
+
+**PowerShell:** use `.\.venv\Scripts\python.exe` in place of
+`./.venv/Scripts/python.exe`.
+
+**macOS / Linux:** create the environment with `python3.12 -m venv .venv`, then
+use `.venv/bin/python` in place of the Windows interpreter path.
+
+For installation details and troubleshooting, see the
+[step-by-step setup guide](docs/project-setup/LOCAL_SETUP.md).
+
+## First-use workflow
+
+1. Add departments and rooms.
+2. Create doctor and nurse accounts with unique usernames.
+3. Enter medicine and supply inventory.
+4. Register patients.
+5. Record consultations and prescriptions, or create an admission.
+6. Review related bills and record payment/discharge details as appropriate.
+
+A department must exist before adding staff. Admission creation through the
+application also creates a bill; check existing bills before adding another.
+
+## Project structure
+
+```text
+accounts/           Authentication, staff profiles, dashboard, tests
+departments/        Departments and rooms
+patients/           Patient registration
+consultations/      Consultations, medical records, prescriptions
+admissions/         Admissions and discharge rules
+billing/            Charges, discounts, bills
+inventory/          Medicines and supplies
+hospital_project/   Settings, root routes, shared branding
+templates/          Application pages and reusable includes
+static/             Stylesheets, SVG branding, screenshots
+docs/               Local setup guide and full project report
+manage.py           Django command entry point
+```
+
+## Branding
+
+Update `hospital_project/branding.py` to configure the application name,
+description, copyright text, logo variants, wordmarks, and favicon. A shared
+context processor makes these values available across application templates.
+The footer year updates automatically.
+
+The header and login use the supplied light-background wordmark. The README
+selects a light or dark wordmark based on the viewer's color scheme. Wordmark
+artwork and this static README need updating separately if the product is renamed.
+
+## Verification
+
+Run the current workspace tests and migration check:
 
 ```bash
-python manage.py runserver 8080
+./.venv/Scripts/python.exe manage.py test accounts
+./.venv/Scripts/python.exe manage.py makemigrations --check --dry-run
 ```
 
-Application URL: [http://127.0.0.1:8080](http://127.0.0.1:8080)  
-Admin panel: [http://127.0.0.1:8080/admin](http://127.0.0.1:8080/admin)
+The four workspace tests cover dashboard counts, staff-form department states,
+and dashboard access/navigation. Other modules need broader automated coverage;
+these checks do not establish that every hospital workflow is correct.
 
----
+## Documentation
 
-## Application Modules
+- [Local setup guide](docs/project-setup/LOCAL_SETUP.md) ? installation, database setup, accounts, startup, backups, and troubleshooting.
+- [Full project report](docs/project-report/CAREDESK_PROJECT_REPORT.md) ? objectives, frontend, backend, architecture, database relationships, workflows, testing, and limitations.
 
-| App | Description |
-|---|---|
-| `accounts` | Handles authentication, doctor profiles, nurse profiles, and role-related user management. |
-| `admissions` | Manages patient admissions, room assignments, discharge flow, and admission supply usage. |
-| `billing` | Tracks bills, charge computation, discounts, totals, and payment status. |
-| `consultations` | Manages consultations, prescriptions, prescription items, and medical records. |
-| `departments` | Manages hospital departments and room records. |
-| `inventory` | Tracks medicines and supplies for hospital inventory workflows. |
-| `patients` | Stores patient information and patient-related records. |
+## Development status
 
----
+CareDesk is intended for local development and demonstration. Priorities include
+more detailed access control, consistent transactional stock updates, complete
+admission supply usage, expanded billing behavior, and broader tests.
 
-## Main Routes
+The SQLite database and virtual environment are ignored by Git. Back up local
+data separately; publishing the source does not publish or back up the database.
 
-| Module | URL |
-|---|---|
-| Home | `/` |
-| Login | `/login/` |
-| Admin Panel | `/admin/` |
-| Doctors | `/accounts/doctors/` |
-| Nurses | `/accounts/nurses/` |
-| Departments | `/departments/` |
-| Rooms | `/departments/rooms/` |
-| Patients | `/patients/` |
-| Admissions | `/admissions/` |
-| Consultations | `/consultations/` |
-| Prescriptions | `/consultations/prescriptions/` |
-| Medical Records | `/consultations/records/` |
-| Billing | `/billing/` |
-| Inventory | `/inventory/` |
-| Medicines | `/inventory/medicines/` |
-| Supplies | `/inventory/supplies/` |
+## Acknowledgements
 
----
-
-## Migration Reset Guide
-
-If migration conflicts occur during development, use the following recovery process carefully:
-
-1. Delete generated migration files in each app’s `migrations/` folder except `__init__.py`.
-2. Back up `db.sqlite3`, then remove the development database file.
-3. Re-run `makemigrations` for each app in dependency order.
-4. Run `python manage.py migrate` again.
-
-Example Windows commands:
-
-```bash
-del /s /q accounts\migrations\0*.py
-del /s /q admissions\migrations\0*.py
-del /s /q billing\migrations\0*.py
-del /s /q consultations\migrations\0*.py
-del /s /q departments\migrations\0*.py
-del /s /q inventory\migrations\0*.py
-del /s /q patients\migrations\0*.py
-```
-
----
-
-## Group Members
-
-**Group 5**
-
-- Abesia, Ian — Accounts, Departments
-- Antolijao, Ave Cyril G. — Consultations, Admissions
-- Jabines, Snyd T. — Patients
-- Lanticse, Vince Clark B. — Inventory
-- Lariosa, Allen N. — Billing
-
-The project presentation identifies this system as a Group 5 hospital inventory and management system proposal with shared business rules and module responsibilities.
-
----
-
-## Notes
-
-- The project uses Django 4.2 for compatibility with the current backend setup.
-- SQLite runs locally; no database service or credentials are needed.
-- The project uses Django’s built-in `User` model rather than a custom `AUTH_USER_MODEL` configuration, based on the shared codebase structure.
-- Static assets should be stored in a `static/` directory and served through Django static file settings rather than from the `templates/` folder.
+The application builds on the original Group 5 hospital management project by
+Ian Abesia, Ave Cyril G. Antolijao, Snyd T. Jabines, Vince Clark B. Lanticse, and
+Allen N. Lariosa. Original module contributions covered accounts, departments,
+consultations, admissions, patients, inventory, and billing.
