@@ -209,6 +209,7 @@ For a custom domain or another host, set `ALLOWED_HOSTS` to a comma-separated
 list of hostnames (without schemes or paths). Vercel defaults to `DEBUG=False`;
 set `DJANGO_SECRET_KEY` to a private, generated key in the Vercel environment.
 Local development keeps `DEBUG=True` unless overridden.
+The production hostname `caredesk-hms.vercel.app` is allowed by default.
 
 To create a demo superuser and clearly labeled synthetic patient, doctor,
 clinical, admission, and billing records, configure `DEMO_SUPERUSER_USERNAME`
