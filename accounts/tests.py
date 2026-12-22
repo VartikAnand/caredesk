@@ -11,7 +11,7 @@ from billing.models import Billing
 from consultations.models import MedicalRecord
 from departments.models import Department
 from patients.models import Patient
-from accounts.models import DoctorProfile
+from accounts.models import DoctorProfile, NurseProfile
 
 
 class BrandingTests(SimpleTestCase):
@@ -60,11 +60,30 @@ class WorkspaceTests(TestCase):
                 call_command('seed_demo_data')
         self.assertFalse(User.objects.filter(username='demo_admin').exists())
 
-    def test_seed_command_will_not_promote_an_existing_regular_user(self):
-        User.objects.create_user(username='demo_admin', password='regular-user-password')
+    def test_seed_command_requires_demo_mode_even_with_credentials(self):
         credentials = {
             'DEMO_SUPERUSER_USERNAME': 'demo_admin',
             'DEMO_SUPERUSER_PASSWORD': 'test-passphrase-lorem-ipsum-2026',
+            'DEMO_DOCTOR_USERNAME': 'demo.doctor.morgan',
+            'DEMO_DOCTOR_PASSWORD': 'demo-doctor-passphrase-2026',
+            'DEMO_NURSE_USERNAME': 'demo.nurse.jamie',
+            'DEMO_NURSE_PASSWORD': 'demo-nurse-passphrase-2026',
+        }
+        with patch.dict('os.environ', credentials, clear=True):
+            with self.assertRaises(CommandError):
+                call_command('seed_demo_data')
+        self.assertFalse(User.objects.filter(username='demo_admin').exists())
+
+    def test_seed_command_will_not_promote_an_existing_regular_user(self):
+        User.objects.create_user(username='demo_admin', password='regular-user-password')
+        credentials = {
+            'DEMO_MODE': 'true',
+            'DEMO_SUPERUSER_USERNAME': 'demo_admin',
+            'DEMO_SUPERUSER_PASSWORD': 'test-passphrase-lorem-ipsum-2026',
+            'DEMO_DOCTOR_USERNAME': 'demo.doctor.morgan',
+            'DEMO_DOCTOR_PASSWORD': 'demo-doctor-passphrase-2026',
+            'DEMO_NURSE_USERNAME': 'demo.nurse.jamie',
+            'DEMO_NURSE_PASSWORD': 'demo-nurse-passphrase-2026',
         }
         with patch.dict('os.environ', credentials):
             with self.assertRaises(CommandError):
@@ -73,8 +92,13 @@ class WorkspaceTests(TestCase):
 
     def test_seeded_records_are_idempotent_and_visible_to_superusers(self):
         credentials = {
+            'DEMO_MODE': 'true',
             'DEMO_SUPERUSER_USERNAME': 'demo_admin',
             'DEMO_SUPERUSER_PASSWORD': 'test-passphrase-lorem-ipsum-2026',
+            'DEMO_DOCTOR_USERNAME': 'demo.doctor.morgan',
+            'DEMO_DOCTOR_PASSWORD': 'demo-doctor-passphrase-2026',
+            'DEMO_NURSE_USERNAME': 'demo.nurse.jamie',
+            'DEMO_NURSE_PASSWORD': 'demo-nurse-passphrase-2026',
         }
         with patch.dict('os.environ', credentials):
             call_command('seed_demo_data')
@@ -83,6 +107,15 @@ class WorkspaceTests(TestCase):
         demo_admin = User.objects.get(username='demo_admin')
         self.assertTrue(demo_admin.is_superuser)
         self.assertTrue(demo_admin.check_password(credentials['DEMO_SUPERUSER_PASSWORD']))
+        self.assertTrue(User.objects.get(username='demo.doctor.morgan').check_password(
+            credentials['DEMO_DOCTOR_PASSWORD']
+        ))
+        self.assertTrue(User.objects.get(username='demo.nurse.jamie').check_password(
+            credentials['DEMO_NURSE_PASSWORD']
+        ))
+        self.assertFalse(User.objects.get(username='demo.doctor.morgan').is_superuser)
+        self.assertFalse(User.objects.get(username='demo.nurse.jamie').is_staff)
+        self.assertEqual(NurseProfile.objects.filter(user__username='demo.nurse.jamie').count(), 1)
         self.assertEqual(Patient.objects.filter(patient_name__startswith='DEMO PATIENT').count(), 2)
         self.assertEqual(DoctorProfile.objects.filter(user__username__startswith='demo.doctor').count(), 2)
         self.assertEqual(MedicalRecord.objects.count(), 2)
@@ -96,6 +129,30 @@ class WorkspaceTests(TestCase):
         self.assertContains(response, 'SYNTHETIC DEMO DATA - sample diagnosis A.')
         self.assertContains(response, 'Unpaid')
         self.assertIn('no-store', response['Cache-Control'])
+
+    def test_demo_login_buttons_are_hidden_unless_demo_mode_is_enabled(self):
+        self.client.logout()
+        credentials = {
+            'DEMO_SUPERUSER_USERNAME': 'demo_admin',
+            'DEMO_SUPERUSER_PASSWORD': 'test-passphrase-lorem-ipsum-2026',
+            'DEMO_DOCTOR_USERNAME': 'demo.doctor.morgan',
+            'DEMO_DOCTOR_PASSWORD': 'demo-doctor-passphrase-2026',
+            'DEMO_NURSE_USERNAME': 'demo.nurse.jamie',
+            'DEMO_NURSE_PASSWORD': 'demo-nurse-passphrase-2026',
+        }
+        with patch.dict('os.environ', credentials, clear=True):
+            with self.settings(DEMO_MODE=False):
+                response = self.client.get(reverse('login'))
+                self.assertNotContains(response, 'Demo access')
+                self.assertNotContains(response, 'data-demo-password')
+
+            with self.settings(DEMO_MODE=True):
+                response = self.client.get(reverse('login'))
+                self.assertContains(response, 'Admin demo')
+                self.assertContains(response, 'Doctor demo')
+                self.assertContains(response, 'Nurse demo')
+                self.assertContains(response, 'data-demo-password=')
+                self.assertNotContains(response, 'Patient demo')
 
     def test_empty_department_list_explains_setup_for_both_staff_forms(self):
         for name in ['doctor_add', 'nurse_add']:

@@ -15,6 +15,8 @@ if not SECRET_KEY:
         raise ImproperlyConfigured('Set DJANGO_SECRET_KEY when DEBUG is disabled.')
     SECRET_KEY = 'django-insecure-local-development-only'
 
+DEMO_MODE = os.environ.get('DEMO_MODE', '').strip().lower() in {'1', 'true', 'yes'}
+
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(

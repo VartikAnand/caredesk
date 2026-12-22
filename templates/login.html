@@ -4,7 +4,7 @@
 {% block content %}
 <style>
     .login-wrapper {
-        min-height: calc(100vh - 180px);
+        min-height: calc(100svh - 180px);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -67,6 +67,57 @@
         font-weight: 700;
         font-size: 0.82rem;
     }
+
+    .demo-access {
+        border-top: 1px solid var(--border);
+        margin-top: 1.5rem;
+        padding-top: 1.25rem;
+    }
+
+    .demo-access p {
+        color: var(--muted);
+        font-size: 0.82rem;
+        margin-bottom: 0.75rem;
+        text-align: center;
+    }
+
+    .demo-buttons {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .demo-button {
+        min-height: 40px;
+        padding: 0.5rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--primary-dark);
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .demo-button:hover {
+        background: var(--surface-soft);
+        border-color: var(--primary);
+    }
+
+    @media (max-width: 480px) {
+        .login-wrapper {
+            min-height: auto;
+        }
+
+        .login-card {
+            padding: 1.5rem 1.25rem;
+        }
+
+        .demo-buttons {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
 
 <div class="login-wrapper">
@@ -101,6 +152,22 @@
                 <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
             </div>
         </form>
+
+        {% if demo_accounts %}
+        <div class="demo-access" aria-label="Demo account sign-in">
+            <p>Demo access · synthetic data only</p>
+            <div class="demo-buttons">
+                {% for account in demo_accounts %}
+                <button
+                    class="demo-button"
+                    type="button"
+                    data-demo-username="{{ account.username }}"
+                    data-demo-password="{{ account.password }}"
+                >{{ account.role }} demo</button>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
     </div>
 </div>
 {% endblock %}
@@ -118,5 +185,13 @@
             btn.textContent = 'Show';
         }
     }
+
+    document.querySelectorAll('.demo-button').forEach((button) => {
+        button.addEventListener('click', () => {
+            document.getElementById('username').value = button.dataset.demoUsername;
+            document.getElementById('password').value = button.dataset.demoPassword;
+            document.getElementById('username').focus();
+        });
+    });
 </script>
 {% endblock %}

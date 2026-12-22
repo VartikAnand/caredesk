@@ -9,7 +9,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from accounts.models import AdminProfile, DoctorProfile, UserProfile
+from accounts.models import AdminProfile, DoctorProfile, NurseProfile, UserProfile
 from admissions.models import Admission
 from billing.models import Billing
 from consultations.models import Consultation, MedicalRecord, Prescription, PrescriptionItem
@@ -22,17 +22,39 @@ class Command(BaseCommand):
     help = 'Create an environment-configured demo superuser and synthetic records.'
 
     def handle(self, *args, **options):
-        username = os.environ.get('DEMO_SUPERUSER_USERNAME', '').strip()
-        password = os.environ.get('DEMO_SUPERUSER_PASSWORD', '')
-        if not username or not password:
+        if os.environ.get('DEMO_MODE', '').strip().lower() not in {'1', 'true', 'yes'}:
+            raise CommandError('Set DEMO_MODE=True only in a synthetic-data demo deployment.')
+
+        credentials = {
+            'admin': (
+                os.environ.get('DEMO_SUPERUSER_USERNAME', '').strip(),
+                os.environ.get('DEMO_SUPERUSER_PASSWORD', ''),
+            ),
+            'doctor': (
+                os.environ.get('DEMO_DOCTOR_USERNAME', '').strip(),
+                os.environ.get('DEMO_DOCTOR_PASSWORD', ''),
+            ),
+            'nurse': (
+                os.environ.get('DEMO_NURSE_USERNAME', '').strip(),
+                os.environ.get('DEMO_NURSE_PASSWORD', ''),
+            ),
+        }
+        if any(not username or not password for username, password in credentials.values()):
             raise CommandError(
-                'Set DEMO_SUPERUSER_USERNAME and DEMO_SUPERUSER_PASSWORD before running this command.'
+                'Set username and password environment variables for the demo admin, doctor, and nurse.'
             )
 
-        try:
-            validate_password(password, user=User(username=username))
-        except ValidationError as error:
-            raise CommandError('; '.join(error.messages)) from error
+        usernames = [username for username, _ in credentials.values()]
+        if len(set(usernames)) != len(usernames):
+            raise CommandError('Demo admin, doctor, and nurse usernames must be different.')
+
+        for username, password in credentials.values():
+            try:
+                validate_password(password, user=User(username=username))
+            except ValidationError as error:
+                raise CommandError('; '.join(error.messages)) from error
+
+        username, password = credentials['admin']
 
         existing_admin = User.objects.filter(username=username).first()
         if existing_admin and not existing_admin.is_superuser:
@@ -75,7 +97,8 @@ class Command(BaseCommand):
             )
 
             doctor_one = self._get_demo_doctor(
-                username='demo.doctor.morgan',
+                username=credentials['doctor'][0],
+                password=credentials['doctor'][1],
                 first_name='Casey',
                 last_name='Morgan',
                 department=general_medicine,
@@ -84,8 +107,14 @@ class Command(BaseCommand):
                 contact_number='000-000-0101',
                 daily_rate=Decimal('200.00'),
             )
+            self._get_demo_nurse(
+                username=credentials['nurse'][0],
+                password=credentials['nurse'][1],
+                department=general_medicine,
+            )
             doctor_two = self._get_demo_doctor(
                 username='demo.doctor.taylor',
+                password=None,
                 first_name='Robin',
                 last_name='Taylor',
                 department=cardiology,
@@ -225,6 +254,7 @@ class Command(BaseCommand):
     @staticmethod
     def _get_demo_doctor(
         username,
+        password,
         first_name,
         last_name,
         department,
@@ -233,19 +263,33 @@ class Command(BaseCommand):
         contact_number,
         daily_rate,
     ):
-        user, created = User.objects.get_or_create(
-            username=username,
-            defaults={
-                'first_name': first_name,
-                'last_name': last_name,
-                'email': f'{username}@example.invalid',
-                'is_active': True,
-            },
-        )
-        if created:
+        user = User.objects.filter(username=username).first()
+        created = user is None
+        if user:
+            profile = UserProfile.objects.filter(user=user).first()
+            if (
+                user.is_superuser
+                or user.is_staff
+                or not profile
+                or profile.role != 'Doctor'
+                or not DoctorProfile.objects.filter(user=user).exists()
+            ):
+                raise CommandError('Refusing to reuse a non-demo account for the demo doctor.')
+        else:
+            user = User.objects.create_user(
+                username=username,
+                first_name=first_name,
+                last_name=last_name,
+                email=f'{username}@example.invalid',
+            )
+            UserProfile.objects.create(user=user, role='Doctor')
+
+        user.is_active = True
+        if password:
+            user.set_password(password)
+        elif created:
             user.set_unusable_password()
-            user.save(update_fields=['password'])
-        UserProfile.objects.get_or_create(user=user, defaults={'role': 'Doctor'})
+        user.save()
         doctor, _ = DoctorProfile.objects.get_or_create(
             user=user,
             defaults={
@@ -257,3 +301,33 @@ class Command(BaseCommand):
             },
         )
         return doctor
+
+    @staticmethod
+    def _get_demo_nurse(username, password, department):
+        user = User.objects.filter(username=username).first()
+        if user:
+            profile = UserProfile.objects.filter(user=user).first()
+            if (
+                user.is_superuser
+                or user.is_staff
+                or not profile
+                or profile.role != 'Nurse'
+                or not NurseProfile.objects.filter(user=user).exists()
+            ):
+                raise CommandError('Refusing to reuse a non-demo account for the demo nurse.')
+        else:
+            user = User.objects.create_user(
+                username=username,
+                email=f'{username}@example.invalid',
+            )
+            UserProfile.objects.create(user=user, role='Nurse')
+            NurseProfile.objects.create(
+                user=user,
+                department=department,
+                shift_schedule='Demo shift',
+                contact_number='000-000-0103',
+            )
+
+        user.is_active = True
+        user.set_password(password)
+        user.save()
