@@ -190,7 +190,8 @@
         button.addEventListener('click', () => {
             document.getElementById('username').value = button.dataset.demoUsername;
             document.getElementById('password').value = button.dataset.demoPassword;
-            document.getElementById('username').focus();
+            button.disabled = true;
+            button.closest('.login-card').querySelector('form').requestSubmit();
         });
     });
 </script>

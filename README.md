@@ -212,8 +212,8 @@ Local development keeps `DEBUG=True` unless overridden.
 The production hostname `caredesk-hms.vercel.app` is allowed by default.
 
 The login page's Admin, Doctor, and Nurse demo buttons are shown only when
-`DEMO_MODE=True`. They fill dedicated demo credentials into the sign-in form;
-the visitor must still submit the form. Configure `DEMO_SUPERUSER_USERNAME`,
+`DEMO_MODE=True`. Selecting a demo button fills the dedicated demo credentials
+and submits the sign-in form automatically. Configure `DEMO_SUPERUSER_USERNAME`,
 `DEMO_SUPERUSER_PASSWORD`, `DEMO_DOCTOR_USERNAME`, `DEMO_DOCTOR_PASSWORD`,
 `DEMO_NURSE_USERNAME`, and `DEMO_NURSE_PASSWORD` for a synthetic-data-only
 deployment, then run `python manage.py seed_demo_data` after applying
