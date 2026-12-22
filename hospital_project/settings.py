@@ -5,10 +5,10 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DEBUG = os.environ.get(
-    'DEBUG',
-    'False' if os.environ.get('VERCEL') else 'True',
-).strip().lower() in {'1', 'true', 'yes'}
+if os.environ.get('VERCEL'):
+    DEBUG = False
+else:
+    DEBUG = os.environ.get('DEBUG', 'True').strip().lower() in {'1', 'true', 'yes'}
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 if not SECRET_KEY:
     if not DEBUG:
@@ -19,10 +19,13 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get(
         'ALLOWED_HOSTS',
-        'localhost,127.0.0.1,caredesk-hms.vercel.app',
+        'localhost,127.0.0.1',
     ).split(',')
     if host.strip()
 ]
+if 'caredesk-hms.vercel.app' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('caredesk-hms.vercel.app')
+
 for vercel_host_variable in ('VERCEL_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
     vercel_host = os.environ.get(vercel_host_variable)
     if vercel_host and vercel_host not in ALLOWED_HOSTS:
