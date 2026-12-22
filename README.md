@@ -76,7 +76,16 @@ Node.js installation, or MySQL service is needed for the current application.
 
 ## Getting started
 
-### 1. Open the project
+### 1. Install the prerequisites
+
+Install **Python 3.12** and **Git**. On Windows, include the Python launcher when
+installing Python. On macOS and Linux, ensure `python3.12` is available. Linux
+also needs the matching Python venv and pip support packages; their names depend
+on the distribution. Reopen your terminal after installing prerequisites.
+
+SQLite comes with Python. No Node.js or separate database server is required.
+
+### 2. Open the project
 
 If you already have the files, open a terminal in the directory containing
 `manage.py`. Otherwise, clone the repository after the source has been pushed:
@@ -86,60 +95,113 @@ git clone https://github.com/VartikAnand/hms.git
 cd hms
 ```
 
-### 2. Create a Python environment
+### 3. Run the commands for your system
 
-On Windows, use Python 3.12:
+Run these commands one at a time from the folder containing `manage.py`.
+Each block installs the runtime, prepares the database, creates your administrator,
+and starts the server. Environment activation is optional.
 
-```bash
+#### Windows — PowerShell
+
+```powershell
+py -3.12 --version
 py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install Django==4.2
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py createsuperuser
+.\.venv\Scripts\python.exe manage.py runserver 8080
 ```
 
-The commands below use **Git Bash on Windows**, with forward slashes. Activation
-is optional because each command selects the environment's Python directly.
+#### Windows — Git Bash
 
-### 3. Install the runtime
-
-The current application directly requires Django and Python's standard library:
+Use forward slashes in Git Bash:
 
 ```bash
+py -3.12 --version
+py -3.12 -m venv .venv
 ./.venv/Scripts/python.exe -m pip install Django==4.2
-```
-
-`requirements.txt` contains a broader recorded environment, including notebook
-and data tooling. If you need those additional packages, install it with
-`./.venv/Scripts/python.exe -m pip install -r requirements.txt`. The minimal
-runtime above is the setup used for the local application checks.
-
-### 4. Prepare the database and administrator
-
-```bash
 ./.venv/Scripts/python.exe manage.py check
 ./.venv/Scripts/python.exe manage.py migrate
 ./.venv/Scripts/python.exe manage.py createsuperuser
-```
-
-Migrations create `db.sqlite3` automatically. Choose your own administrator
-username and password; there are no default credentials or bundled patient records.
-Keep the existing migrations when setting up the application.
-
-### 5. Start the application
-
-```bash
 ./.venv/Scripts/python.exe manage.py runserver 8080
 ```
 
-Open [CareDesk](http://127.0.0.1:8080/) and sign in with your administrator account.
-[Django admin](http://127.0.0.1:8080/admin/) is available with the same superuser
-credentials. Keep the terminal open and press `Ctrl+C` to stop the server.
+#### macOS — Terminal
 
-**PowerShell:** use `.\.venv\Scripts\python.exe` in place of
-`./.venv/Scripts/python.exe`.
+```bash
+python3.12 --version
+python3.12 -m venv .venv
+.venv/bin/python -m pip install Django==4.2
+.venv/bin/python manage.py check
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py createsuperuser
+.venv/bin/python manage.py runserver 8080
+```
 
-**macOS / Linux:** create the environment with `python3.12 -m venv .venv`, then
-use `.venv/bin/python` in place of the Windows interpreter path.
+#### Linux — Terminal
 
-For installation details and troubleshooting, see the
-[step-by-step setup guide](docs/project-setup/LOCAL_SETUP.md).
+```bash
+python3.12 --version
+python3.12 -m venv .venv
+.venv/bin/python -m pip install Django==4.2
+.venv/bin/python manage.py check
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py createsuperuser
+.venv/bin/python manage.py runserver 8080
+```
+
+When prompted by `createsuperuser`, choose a username and a strong password.
+Email is optional. Password characters do not appear while typing; enter the
+password twice. Skip account creation if you already have a local administrator.
+
+The current application directly requires Django and Python's standard library.
+The root `requirements.txt` also records notebook and data tools. To install
+that broader environment, use your platform's environment Python with
+`-m pip install -r requirements.txt` instead of the minimal Django installation.
+The minimal installation is the environment used for local verification.
+
+### 4. Open CareDesk
+
+Visit **[http://127.0.0.1:8080/](http://127.0.0.1:8080/)** and sign in using your
+new administrator credentials. [Django admin](http://127.0.0.1:8080/admin/)
+accepts the same superuser account.
+
+Keep the terminal open while using the application. Press **Ctrl+C** to stop it.
+Migrations create `db.sqlite3` automatically. There are no default credentials
+or bundled patient records. Keep existing migration files during setup.
+
+### 5. Start again later
+
+Open the project folder and run the command matching your terminal:
+
+| Terminal | Command |
+| --- | --- |
+| Windows PowerShell | `.\.venv\Scripts\python.exe manage.py runserver 8080` |
+| Windows Git Bash | `./.venv/Scripts/python.exe manage.py runserver 8080` |
+| macOS / Linux | `.venv/bin/python manage.py runserver 8080` |
+
+You do not need to recreate the environment or administrator each time. After
+schema updates, apply migrations using the same interpreter and `manage.py migrate`.
+
+### Common setup problems
+
+| Problem | Fix |
+| --- | --- |
+| Python command is missing | Install Python 3.12 and reopen the terminal. On Windows, check `py -0p`. |
+| Git Bash cannot find the Python executable | Use the Git Bash paths above with forward slashes. |
+| `No module named django` | Install Django using the same environment Python used to start the app. |
+| `manage.py` cannot be found | Open the project directory containing `manage.py`. |
+| Linux cannot create the environment | Install matching Python 3.12 venv/pip support for your distribution. |
+| `no such table` | Run `manage.py migrate` with your environment's Python. |
+| Port 8080 is busy | Use `manage.py runserver 8081` and open `http://127.0.0.1:8081/`. |
+| Forgotten password | Use your environment's Python with `manage.py changepassword YOUR_USERNAME`. |
+
+The Windows setup was locally verified. macOS and Linux commands use the same
+Django workflow with their platform's environment path; they have not been run
+on those operating systems in this workspace.
+
+For more details, see the [local setup guide](docs/project-setup/LOCAL_SETUP.md).
 
 ## First-use workflow
 
@@ -209,10 +271,3 @@ admission supply usage, expanded billing behavior, and broader tests.
 
 The SQLite database and virtual environment are ignored by Git. Back up local
 data separately; publishing the source does not publish or back up the database.
-
-## Acknowledgements
-
-The application builds on the original Group 5 hospital management project by
-Ian Abesia, Ave Cyril G. Antolijao, Snyd T. Jabines, Vince Clark B. Lanticse, and
-Allen N. Lariosa. Original module contributions covered accounts, departments,
-consultations, admissions, patients, inventory, and billing.
