@@ -155,7 +155,8 @@ When prompted by `createsuperuser`, choose a username and a strong password.
 Email is optional. Password characters do not appear while typing; enter the
 password twice. Skip account creation if you already have a local administrator.
 
-The current application directly requires Django and Python's standard library.
+The application requires Django and psycopg for PostgreSQL deployments; SQLite
+uses Python's standard library for local development.
 The root `requirements.txt` also records notebook and data tools. To install
 that broader environment, use your platform's environment Python with
 `-m pip install -r requirements.txt` instead of the minimal Django installation.
@@ -217,20 +218,26 @@ no `DEMO_MODE` flag is needed to show them. Selecting a demo button fills the
 credentials and submits the sign-in form automatically. Configure `DEMO_SUPERUSER_USERNAME`,
 `DEMO_SUPERUSER_PASSWORD`, `DEMO_DOCTOR_USERNAME`, `DEMO_DOCTOR_PASSWORD`,
 `DEMO_NURSE_USERNAME`, and `DEMO_NURSE_PASSWORD` for a synthetic-data-only
-deployment. To create the accounts and sample records, set `DEMO_MODE=True` and
-run `python manage.py seed_demo_data` after applying migrations. The command is
-idempotent and refuses to reuse unrelated accounts. Configured demo credentials
-are intentionally visible to visitors; only use them with synthetic data, never
-with an environment containing real patient data.
+deployment. Set `DATABASE_URL` to a persistent PostgreSQL database URL in
+Vercel; the application uses SQLite only for local development and refuses to
+start on Vercel without `DATABASE_URL`. The Vercel build script automatically
+applies migrations on Production deployments and seeds the synthetic demo
+accounts and records when `DEMO_MODE=True`. Preview deployments skip both
+operations. Configure `DATABASE_URL`, `DEMO_MODE`, and the six demo account
+variables in Vercel's Production environment, then redeploy. The seed command
+is idempotent and runs on every Production deployment; only use it with
+synthetic data, never with an environment containing real patient data.
+
+It refuses to reuse unrelated accounts. Configured demo credentials are
+intentionally visible to visitors.
 Super-admin dashboard records are not shown to other signed-in users and are
 sent with no-cache headers. Patient sign-in is not available because the app
 does not yet have patient accounts or a patient-scoped portal.
 
-Vercel's local SQLite database is not persistent across serverless instances or
-deployments. The demo command is opt-in and does not run during web requests;
-the demo login and records therefore are not guaranteed to be available
-consistently on Vercel. Use persistent database storage for reliable production
-records.
+The Vercel database connection uses the pooled URL's SSL setting and disables
+server-side cursors for compatibility with transaction-pooling connections.
+Migrations and optional demo seeding run as part of Production builds, never
+during Preview builds or web requests.
 
 ### Continuous integration
 
