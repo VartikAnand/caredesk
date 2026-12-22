@@ -8,6 +8,22 @@ from .forms import DoctorForm, NurseForm
 from functools import wraps
 
 
+@login_required(login_url='/login/')
+def dashboard(request):
+    from patients.models import Patient
+    from admissions.models import Admission
+    from consultations.models import Consultation
+    from billing.models import Billing
+
+    return render(request, 'index.html', {
+        'patient_count': Patient.objects.count(),
+        'active_admission_count': Admission.objects.filter(status='Active').count(),
+        'pending_consultation_count': Consultation.objects.filter(status='Pending').count(),
+        'unpaid_bill_count': Billing.objects.filter(payment_status__in=['Unpaid', 'Partially Paid']).count(),
+        'can_manage_staff': user_is_admin(request.user),
+    })
+
+
 def user_is_admin(user):
     if not user.is_authenticated:
         return False

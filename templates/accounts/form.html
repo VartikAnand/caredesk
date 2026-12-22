@@ -1,8 +1,10 @@
 {% extends 'base.html' %}
-{% block title %}{{ title }} | MediTrack{% endblock %}
+{% block title %}{{ title }} | {{ app_name }}{% endblock %}
 
 {% block content %}
-<div class="form-card">
+<a class="back-link" href="{% url back_url %}">&larr; Back to staff directory</a>
+<div class="form-card staff-form">
+    <div class="eyebrow">Staff management</div>
     <div class="form-title">{{ title }}</div>
     {% if subtitle %}
         <div class="form-subtitle">{{ subtitle }}</div>
@@ -16,12 +18,20 @@
         </div>
     {% endif %}
 
-    <form method="POST">
+    {% if not form.has_departments %}
+        <div class="setup-notice" role="status">
+            <strong>Create a department first</strong>
+            <p>Every staff member needs a department. Add one, such as General Medicine or Pediatrics, before creating this account.</p>
+            <a href="{% url 'department_add' %}" class="btn btn-primary">+ Add department</a>
+        </div>
+    {% endif %}
+
+    <form method="POST" autocomplete="off">
         {% csrf_token %}
-        <div class="form-grid">
+        <div class="form-grid staff-fields">
             {% for field in form %}
                 <div class="form-group">
-                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    <label for="{{ field.id_for_label }}">{{ field.label }} {% if field.field.required %}<span class="required-mark" aria-label="required">*</span>{% else %}<span class="optional-label">Optional</span>{% endif %}</label>
                     {{ field }}
 
                     {% if field.help_text %}
@@ -36,7 +46,7 @@
         </div>
 
         <div style="display:flex; gap:0.75rem; margin-top:1.5rem; flex-wrap:wrap;">
-            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="submit" class="btn btn-primary" {% if not form.has_departments %}disabled{% endif %}>Save account</button>
             <a href="{% url back_url %}" class="btn btn-secondary">Cancel</a>
         </div>
     </form>

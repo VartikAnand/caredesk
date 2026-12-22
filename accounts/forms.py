@@ -7,6 +7,12 @@ from .models import DoctorProfile, NurseProfile, UserProfile
 class StyledModelForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if 'department' in self.fields:
+            department = self.fields['department']
+            self.has_departments = department.queryset.exists()
+            department.empty_label = 'Select a department' if self.has_departments else 'No departments available'
+            if not self.has_departments:
+                department.widget.attrs['disabled'] = True
         for field in self.fields.values():
             existing = field.widget.attrs.get('class', '')
             if isinstance(field.widget, forms.Select):
