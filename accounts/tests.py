@@ -130,7 +130,7 @@ class WorkspaceTests(TestCase):
         self.assertContains(response, 'Unpaid')
         self.assertIn('no-store', response['Cache-Control'])
 
-    def test_demo_login_buttons_are_hidden_unless_demo_mode_is_enabled(self):
+    def test_demo_login_buttons_are_shown_when_credentials_are_configured(self):
         self.client.logout()
         credentials = {
             'DEMO_SUPERUSER_USERNAME': 'demo_admin',
@@ -143,17 +143,18 @@ class WorkspaceTests(TestCase):
         with patch.dict('os.environ', credentials, clear=True):
             with self.settings(DEMO_MODE=False):
                 response = self.client.get(reverse('login'))
-                self.assertNotContains(response, 'Demo access')
-                self.assertNotContains(response, 'data-demo-password')
-
-            with self.settings(DEMO_MODE=True):
-                response = self.client.get(reverse('login'))
                 self.assertContains(response, 'Admin demo')
                 self.assertContains(response, 'Doctor demo')
                 self.assertContains(response, 'Nurse demo')
                 self.assertContains(response, 'data-demo-password=')
                 self.assertContains(response, 'querySelector(\'form\').requestSubmit()')
                 self.assertNotContains(response, 'Patient demo')
+
+        with patch.dict('os.environ', {}, clear=True):
+            with self.settings(DEMO_MODE=True):
+                response = self.client.get(reverse('login'))
+                self.assertNotContains(response, 'Demo access')
+                self.assertNotContains(response, 'data-demo-password')
 
     def test_empty_department_list_explains_setup_for_both_staff_forms(self):
         for name in ['doctor_add', 'nurse_add']:
