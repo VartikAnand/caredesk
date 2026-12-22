@@ -3,25 +3,55 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib import messages
 from django.http import HttpResponseForbidden
+from django.views.decorators.cache import never_cache
 from .models import DoctorProfile, NurseProfile, UserProfile, AdminProfile
 from .forms import DoctorForm, NurseForm
 from functools import wraps
 
 
+@never_cache
 @login_required(login_url='/login/')
 def dashboard(request):
     from patients.models import Patient
     from admissions.models import Admission
-    from consultations.models import Consultation
+    from consultations.models import Consultation, MedicalRecord, Prescription
     from billing.models import Billing
 
-    return render(request, 'index.html', {
+    context = {
         'patient_count': Patient.objects.count(),
         'active_admission_count': Admission.objects.filter(status='Active').count(),
         'pending_consultation_count': Consultation.objects.filter(status='Pending').count(),
         'unpaid_bill_count': Billing.objects.filter(payment_status__in=['Unpaid', 'Partially Paid']).count(),
         'can_manage_staff': user_is_admin(request.user),
-    })
+        'is_superuser': request.user.is_superuser,
+    }
+
+    if request.user.is_superuser:
+        context.update({
+            'all_patients': Patient.objects.order_by('patient_id'),
+            'all_doctors': DoctorProfile.objects.select_related(
+                'user', 'department'
+            ).order_by('user__last_name', 'user__first_name'),
+            'all_consultations': Consultation.objects.select_related(
+                'patient', 'doctor__user', 'prescription'
+            ).order_by('-consultation_date', '-consultation_time'),
+            'all_medical_records': MedicalRecord.objects.select_related(
+                'patient', 'doctor__user'
+            ).order_by('-record_date'),
+            'all_prescriptions': Prescription.objects.select_related(
+                'patient', 'doctor__user'
+            ).prefetch_related(
+                'prescriptionitem_set__medicine'
+            ).order_by('-prescription_date'),
+            'all_admissions': Admission.objects.select_related(
+                'patient', 'room', 'attending_doctor__user'
+            ).order_by('-admitted_in'),
+            'all_bills': Billing.objects.select_related(
+                'patient', 'admission__room', 'consultation', 'prescription'
+            ).order_by('-bill_date', '-bill_id'),
+        })
+
+    return render(request, 'index.html', context)
 
 
 def user_is_admin(user):
