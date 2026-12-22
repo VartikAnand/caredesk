@@ -4,6 +4,11 @@ A web-based Hospital Management System built with **Django 4.2** and **SQLite**,
 
 ---
 
+## Local setup guide
+
+See [the step-by-step local setup guide](docs/project-setup/LOCAL_SETUP.md) for
+Windows commands, SQLite setup, administrator creation, startup, and troubleshooting.
+
 ## Overview
 
 MediTrack is designed to help manage day-to-day hospital operations in one integrated platform. It includes modules for staff management, patient records, consultations, prescriptions, admissions, room handling, billing, and inventory tracking.
@@ -125,8 +130,8 @@ The project settings currently target Django with a SQLite backend and include s
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/cyril333/HospitalManagement
-cd HospitalManagement
+git clone https://github.com/VartikAnand/hms.git
+cd hms
 ```
 
 ### 2. Install dependencies
