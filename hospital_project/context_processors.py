@@ -6,4 +6,5 @@ def app_branding(request):
         'app_name': branding.APP_NAME,
         'app_description': branding.APP_DESCRIPTION,
         'copyright_notice': branding.COPYRIGHT_NOTICE,
+        'app_logo': branding.APP_LOGO,
     }

@@ -1,4 +1,4 @@
-# MediTrack — Hospital Management System
+# CareDesk — Hospital Management System
 
 A web-based Hospital Management System built with **Django 4.2** and **SQLite**, developed as a group project. The system is organized into separate Django apps, with each app representing a major hospital workflow such as accounts, admissions, billing, consultations, departments, inventory, and patients.
 
@@ -11,7 +11,7 @@ Windows commands, SQLite setup, administrator creation, startup, and troubleshoo
 
 ## Overview
 
-MediTrack is designed to help manage day-to-day hospital operations in one integrated platform. It includes modules for staff management, patient records, consultations, prescriptions, admissions, room handling, billing, and inventory tracking.
+CareDesk is designed to help manage day-to-day hospital operations in one integrated platform. It includes modules for staff management, patient records, consultations, prescriptions, admissions, room handling, billing, and inventory tracking.
 
 The project follows a modular Django structure, making each feature easier to develop and maintain as an independent app. It uses Django templates for the frontend and SQLite as the database backend.
 

@@ -1,4 +1,4 @@
-# Run MediTrack locally: step-by-step guide
+# Run CareDesk locally: step-by-step guide
 
 This guide uses Windows PowerShell and SQLite. Run the commands from the folder
 containing `manage.py`. The existing workspace is `C:\Work\HospitalManagement`.
