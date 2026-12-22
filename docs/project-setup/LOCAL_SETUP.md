@@ -31,8 +31,8 @@ Get-Item manage.py
 For another computer, clone the repository **after the project has been pushed**:
 
 ```powershell
-git clone https://github.com/VartikAnand/hms.git
-Set-Location hms
+git clone https://github.com/VartikAnand/caredesk.git
+Set-Location caredesk
 Get-Item manage.py
 ```
 

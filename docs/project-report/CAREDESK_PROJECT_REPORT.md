@@ -6,7 +6,7 @@
 | Application | CareDesk |
 | Report date | 22 December 2026 |
 | Report version | 1.0 |
-| Repository | `https://github.com/VartikAnand/hms.git` |
+| Repository | `https://github.com/VartikAnand/caredesk.git` |
 | Architecture | Django server-rendered web application |
 | Local database | SQLite |
 | Implementation status | Functional development prototype with known gaps |
