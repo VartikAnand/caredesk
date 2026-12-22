@@ -152,6 +152,7 @@ class WorkspaceTests(TestCase):
                 self.assertContains(response, 'Doctor demo')
                 self.assertContains(response, 'Nurse demo')
                 self.assertContains(response, 'data-demo-password=')
+                self.assertContains(response, 'querySelector(\'form\').requestSubmit()')
                 self.assertNotContains(response, 'Patient demo')
 
     def test_empty_department_list_explains_setup_for_both_staff_forms(self):
