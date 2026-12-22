@@ -201,6 +201,13 @@ The Windows setup was locally verified. macOS and Linux commands use the same
 Django workflow with their platform's environment path; they have not been run
 on those operating systems in this workspace.
 
+### Vercel deployment
+
+The Django settings automatically allow the deployment and production domains
+provided by Vercel through `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL`.
+For a custom domain or another host, set `ALLOWED_HOSTS` to a comma-separated
+list of hostnames (without schemes or paths).
+
 For more details, see the [local setup guide](docs/project-setup/LOCAL_SETUP.md).
 
 ## First-use workflow
