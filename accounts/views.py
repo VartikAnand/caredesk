@@ -1,3 +1,7 @@
+import os
+from functools import wraps
+
+from django.conf import settings
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
@@ -6,7 +10,6 @@ from django.http import HttpResponseForbidden
 from django.views.decorators.cache import never_cache
 from .models import DoctorProfile, NurseProfile, UserProfile, AdminProfile
 from .forms import DoctorForm, NurseForm
-from functools import wraps
 
 
 @never_cache
@@ -96,7 +99,26 @@ def login_view(request):
         else:
             error = 'Invalid username or password.'
 
-    return render(request, 'login.html', {'error': error})
+    demo_accounts = []
+    if settings.DEMO_MODE:
+        for role, username_key, password_key in (
+            ('Admin', 'DEMO_SUPERUSER_USERNAME', 'DEMO_SUPERUSER_PASSWORD'),
+            ('Doctor', 'DEMO_DOCTOR_USERNAME', 'DEMO_DOCTOR_PASSWORD'),
+            ('Nurse', 'DEMO_NURSE_USERNAME', 'DEMO_NURSE_PASSWORD'),
+        ):
+            username = os.environ.get(username_key, '').strip()
+            password = os.environ.get(password_key, '')
+            if username and password:
+                demo_accounts.append({
+                    'role': role,
+                    'username': username,
+                    'password': password,
+                })
+
+    return render(request, 'login.html', {
+        'error': error,
+        'demo_accounts': demo_accounts,
+    })
 
 
 def logout_view(request):
