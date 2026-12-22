@@ -1,4 +1,6 @@
 body { background: #f5f7fa; line-height: 1.5; }
+.brand-mark { display: block; flex-shrink: 0; width: 32px; height: 32px; object-fit: contain; }
+.login-logo .brand-mark { width: 40px; height: 40px; }
 .brand-wordmark { display: block; flex-shrink: 0; width: 186px; height: auto; max-width: 100%; object-fit: contain; }
 .login-logo .brand-wordmark { width: 230px; }
 nav { background: #fff; box-shadow: none; padding-inline: max(24px, calc((100vw - 1280px) / 2)); }

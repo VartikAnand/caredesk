@@ -10,5 +10,5 @@ def app_branding(request):
         'app_logo_dark': branding.APP_LOGO_DARK,
         'app_wordmark': branding.APP_WORDMARK,
         'app_wordmark_dark': branding.APP_WORDMARK_DARK,
-        'app_favicon': branding.APP_FAVICON,
+        'app_favicon': branding.APP_FAVICON or branding.APP_LOGO,
     }

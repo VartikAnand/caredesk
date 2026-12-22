@@ -172,6 +172,8 @@ manage.py           Django command entry point
 
 ## Branding
 
+See the [branding guide](docs/BRANDING.md) for settings and a reusable configuration example.
+
 Update `hospital_project/branding.py` to configure the application name,
 description, copyright text, logo variants, wordmarks, and favicon. A shared
 context processor makes these values available across application templates.

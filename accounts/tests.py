@@ -1,9 +1,38 @@
 from datetime import date
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
+from unittest.mock import patch
+from hospital_project import branding
 from django.contrib.auth.models import User
 from django.urls import reverse
 from departments.models import Department
 from patients.models import Patient
+
+
+class BrandingTests(SimpleTestCase):
+    def test_configuration_controls_rendered_name_wordmark_and_favicon(self):
+        with patch.multiple(branding, APP_NAME='Example Clinic',
+                            APP_DESCRIPTION='Clinic workspace',
+                            APP_WORDMARK='images/example-wordmark.svg',
+                            APP_FAVICON='images/example-icon.svg'):
+            response = self.client.get(reverse('login'))
+        self.assertContains(response, '<title>Sign In | Example Clinic</title>', html=True)
+        self.assertContains(response, 'Clinic workspace')
+        self.assertContains(response, '/static/images/example-wordmark.svg', count=2)
+        self.assertContains(response, '/static/images/example-icon.svg')
+        self.assertNotContains(response, 'CareDesk')
+
+    def test_logo_only_mode_uses_configured_name_as_text(self):
+        with patch.multiple(branding, APP_NAME='Example Clinic', APP_WORDMARK='',
+                            APP_LOGO='images/example-mark.svg'):
+            response = self.client.get(reverse('login'))
+        self.assertContains(response, '<span>Example Clinic</span>', count=2, html=True)
+        self.assertContains(response, '/static/images/example-mark.svg', count=2)
+        self.assertNotContains(response, 'caredesk-v2-lockup')
+
+    def test_favicon_defaults_to_logo_if_not_configured(self):
+        with patch.multiple(branding, APP_FAVICON='', APP_LOGO='images/example-mark.svg'):
+            response = self.client.get(reverse('login'))
+        self.assertContains(response, 'sizes="any" href="/static/images/example-mark.svg"')
 
 
 class WorkspaceTests(TestCase):
