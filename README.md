@@ -1,6 +1,6 @@
 # MediTrack — Hospital Management System
 
-A web-based Hospital Management System built with **Django 4.2** and **MySQL/MariaDB**, developed as a group project. The system is organized into separate Django apps, with each app representing a major hospital workflow such as accounts, admissions, billing, consultations, departments, inventory, and patients.
+A web-based Hospital Management System built with **Django 4.2** and **SQLite**, developed as a group project. The system is organized into separate Django apps, with each app representing a major hospital workflow such as accounts, admissions, billing, consultations, departments, inventory, and patients.
 
 ---
 
@@ -8,7 +8,7 @@ A web-based Hospital Management System built with **Django 4.2** and **MySQL/Mar
 
 MediTrack is designed to help manage day-to-day hospital operations in one integrated platform. It includes modules for staff management, patient records, consultations, prescriptions, admissions, room handling, billing, and inventory tracking.
 
-The project follows a modular Django structure, making each feature easier to develop and maintain as an independent app. It uses Django templates for the frontend and MySQL as the primary database backend.
+The project follows a modular Django structure, making each feature easier to develop and maintain as an independent app. It uses Django templates for the frontend and SQLite as the database backend.
 
 ---
 
@@ -112,12 +112,11 @@ This structure reflects the app-based architecture used throughout the project a
 
 ## Requirements
 
-- Python 3.x
+- Python 3.12 (recommended for the pinned Django version)
 - Django 4.2
-- MySQL or MariaDB 10.4+
-- `mysqlclient`
+- SQLite (included with Python)
 
-The project settings currently target Django with a MySQL backend and include static file support through Django’s built-in `staticfiles` app.
+The project settings currently target Django with a SQLite backend and include static file support through Django’s built-in `staticfiles` app.
 
 ---
 
@@ -139,27 +138,25 @@ pip install -r requirements.txt
 If `requirements.txt` is unavailable or incomplete, install the main dependencies manually:
 
 ```bash
-pip install Django==4.2 mysqlclient
+pip install Django==4.2
 ```
 
 ### 3. Configure the database
 
-Open `hospital_project/settings.py` and update the `DATABASES` configuration:
+SQLite is configured by default in `hospital_project/settings.py`:
 
 ```python
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'your_database_name',
-        'USER': 'your_mysql_username',
-        'PASSWORD': 'your_mysql_password',
-        'HOST': 'localhost',
-        'PORT': '3306',
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
 ```
 
-Create the database in MySQL before running migrations.
+No separate database server is required. Running migrations creates `db.sqlite3`
+in the project root. This file is excluded from Git. Existing MySQL data is not
+copied automatically; this setup creates a fresh database.
 
 ### 4. Apply migrations
 
@@ -233,7 +230,7 @@ Admin panel: [http://127.0.0.1:8080/admin](http://127.0.0.1:8080/admin)
 If migration conflicts occur during development, use the following recovery process carefully:
 
 1. Delete generated migration files in each app’s `migrations/` folder except `__init__.py`.
-2. Drop and recreate the development database.
+2. Back up `db.sqlite3`, then remove the development database file.
 3. Re-run `makemigrations` for each app in dependency order.
 4. Run `python manage.py migrate` again.
 
@@ -268,6 +265,6 @@ The project presentation identifies this system as a Group 5 hospital inventory 
 ## Notes
 
 - The project uses Django 4.2 for compatibility with the current backend setup.
-- Ensure the MySQL service is running before starting the application.
+- SQLite runs locally; no database service or credentials are needed.
 - The project uses Django’s built-in `User` model rather than a custom `AUTH_USER_MODEL` configuration, based on the shared codebase structure.
 - Static assets should be stored in a `static/` directory and served through Django static file settings rather than from the `templates/` folder.
