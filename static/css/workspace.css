@@ -1,6 +1,6 @@
 body { background: #f5f7fa; line-height: 1.5; }
-.brand-mark { display: block; flex-shrink: 0; width: 32px; height: 32px; }
-.login-logo .brand-mark { width: 40px; height: 40px; }
+.brand-wordmark { display: block; flex-shrink: 0; width: 186px; height: auto; max-width: 100%; object-fit: contain; }
+.login-logo .brand-wordmark { width: 230px; }
 nav { background: #fff; box-shadow: none; padding-inline: max(24px, calc((100vw - 1280px) / 2)); }
 main { max-width: 1280px; padding: 36px 24px 56px; }
 .card, .form-card, .table-card { box-shadow: 0 3px 12px rgba(23, 42, 58, .025); border-color: #e3e9ef; }
@@ -62,5 +62,7 @@ footer { background: transparent; font-size: .73rem; }
     .stat-note { font-size: .66rem; }
     .modules-grid, .staff-fields { grid-template-columns: minmax(0, 1fr); }
     .nav-brand { font-size: 1.15rem; }
+    .nav-brand .brand-wordmark { width: 124px; }
+    .nav-links .nav-btn { font-size: .74rem; padding: .5rem .65rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }

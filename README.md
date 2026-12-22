@@ -6,6 +6,9 @@ A web-based Hospital Management System built with **Django 4.2** and **SQLite**,
 
 ## Local setup guide
 
+Read the [full CareDesk project report](docs/project-report/CAREDESK_PROJECT_REPORT.md)
+for architecture, frontend, backend, database design, workflows, and evaluation.
+
 See [the step-by-step local setup guide](docs/project-setup/LOCAL_SETUP.md) for
 Windows commands, SQLite setup, administrator creation, startup, and troubleshooting.
 
