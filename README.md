@@ -211,15 +211,17 @@ set `DJANGO_SECRET_KEY` to a private, generated key in the Vercel environment.
 Local development keeps `DEBUG=True` unless overridden.
 The production hostname `caredesk-hms.vercel.app` is allowed by default.
 
-The login page's Admin, Doctor, and Nurse demo buttons are shown only when
-`DEMO_MODE=True`. Selecting a demo button fills the dedicated demo credentials
-and submits the sign-in form automatically. Configure `DEMO_SUPERUSER_USERNAME`,
+The login page's Admin, Doctor, and Nurse demo buttons appear automatically
+when their dedicated username and password environment variables are configured;
+no `DEMO_MODE` flag is needed to show them. Selecting a demo button fills the
+credentials and submits the sign-in form automatically. Configure `DEMO_SUPERUSER_USERNAME`,
 `DEMO_SUPERUSER_PASSWORD`, `DEMO_DOCTOR_USERNAME`, `DEMO_DOCTOR_PASSWORD`,
 `DEMO_NURSE_USERNAME`, and `DEMO_NURSE_PASSWORD` for a synthetic-data-only
-deployment, then run `python manage.py seed_demo_data` after applying
-migrations. The command is idempotent and refuses to reuse unrelated accounts.
-Demo credentials are intentionally visible to visitors when demo mode is
-enabled; never enable it on an environment containing real patient data.
+deployment. To create the accounts and sample records, set `DEMO_MODE=True` and
+run `python manage.py seed_demo_data` after applying migrations. The command is
+idempotent and refuses to reuse unrelated accounts. Configured demo credentials
+are intentionally visible to visitors; only use them with synthetic data, never
+with an environment containing real patient data.
 Super-admin dashboard records are not shown to other signed-in users and are
 sent with no-cache headers. Patient sign-in is not available because the app
 does not yet have patient accounts or a patient-scoped portal.
